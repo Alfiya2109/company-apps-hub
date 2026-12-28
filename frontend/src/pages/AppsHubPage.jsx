@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Layers, Plus, Search, Sparkles, CheckCircle2 } from 'lucide-react';
 import AppCard from '../components/AppCard';
 import AddAppModal from '../components/AddAppModal';
 import { useAuth } from '../context/AuthContext';
@@ -54,34 +54,59 @@ export default function AppsHubPage() {
     if (refreshApps) refreshApps();
   };
 
+  const activeCount = apps.filter((a) => a.status === 'active').length;
+
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h2>Applications Hub</h2>
+      <section className="hub-hero">
+        <div className="hub-hero-copy">
+          <span className="hero-eyebrow">
+            <Sparkles size={13} />
+            Unified Company Portal
+          </span>
+          <h2>Welcome back, {user?.full_name}</h2>
           <p>
-            Welcome back, <strong>{user?.full_name}</strong>. Launch any application assigned to your account.
+            Access all your company tools, internal portals, and workflows from one modern workspace.
           </p>
         </div>
 
-        {user?.role === 'admin' && (
-          <button
-            type="button"
-            className="primary-btn"
-            onClick={() => setIsModalOpen(true)}
-          >
-            <Plus size={16} />
-            <span>Add App</span>
-          </button>
-        )}
-      </div>
+        <div className="hub-hero-right">
+          <div className="hero-mini-stats">
+            <div className="mini-stat">
+              <Layers size={16} />
+              <div>
+                <strong>{apps.length}</strong>
+                <span>Total Apps</span>
+              </div>
+            </div>
+            <div className="mini-stat">
+              <CheckCircle2 size={16} />
+              <div>
+                <strong>{activeCount}</strong>
+                <span>Active Now</span>
+              </div>
+            </div>
+          </div>
+
+          {user?.role === 'admin' && (
+            <button
+              type="button"
+              className="hero-add-btn"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <Plus size={16} />
+              <span>Add New App</span>
+            </button>
+          )}
+        </div>
+      </section>
 
       <section className="toolbar">
         <div className="search-box">
           <Search size={16} />
           <input
             type="text"
-            placeholder="Search company apps..."
+            placeholder="Search company apps by name or description..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

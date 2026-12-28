@@ -6,7 +6,7 @@ import {
   Headset,
   BarChart3,
   LayoutGrid,
-  ExternalLink,
+  ArrowUpRight,
 } from 'lucide-react';
 
 const ICON_MAP = {
@@ -19,23 +19,34 @@ const ICON_MAP = {
   grid: LayoutGrid,
 };
 
+const CATEGORY_THEME = {
+  HR: 'theme-indigo',
+  Sales: 'theme-emerald',
+  Finance: 'theme-amber',
+  Operations: 'theme-cyan',
+  IT: 'theme-rose',
+  Analytics: 'theme-blue',
+};
+
 export default function AppCard({ app, onLaunch }) {
   const Icon = ICON_MAP[app.icon_name] || LayoutGrid;
   const isAvailable = app.status === 'active';
+  const themeClass = CATEGORY_THEME[app.category] || 'theme-blue';
 
   return (
     <article className="app-card">
       <div className="app-card-top">
-        <div className="app-icon-wrap">
+        <div className={`app-icon-wrap ${themeClass}`}>
           <Icon size={22} />
         </div>
         <span className={`status-badge status-${app.status}`}>
+          <span className="status-dot" />
           {app.status}
         </span>
       </div>
 
       <div className="app-card-body">
-        <span className="app-category">{app.category}</span>
+        <span className={`app-category ${themeClass}-text`}>{app.category}</span>
         <h3>{app.name}</h3>
         <p>{app.description || 'Internal company application.'}</p>
       </div>
@@ -47,8 +58,8 @@ export default function AppCard({ app, onLaunch }) {
           disabled={!isAvailable}
           onClick={() => onLaunch(app)}
         >
-          <span>{isAvailable ? 'Open App' : 'Unavailable'}</span>
-          {isAvailable && <ExternalLink size={15} />}
+          <span>{isAvailable ? 'Launch App' : 'Under Maintenance'}</span>
+          {isAvailable && <ArrowUpRight size={16} />}
         </button>
       </div>
     </article>

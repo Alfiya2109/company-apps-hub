@@ -7,6 +7,8 @@ import {
   LayoutDashboard,
   LogOut,
   ShieldCheck,
+  Sparkles,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { checkHealth, fetchApplications } from '../services/api';
@@ -37,6 +39,15 @@ export default function PortalLayout() {
     }
   };
 
+  const initials = (user?.full_name || 'U')
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const activeApps = apps.filter((a) => a.status === 'active');
+
   return (
     <div className="portal-shell">
       <header className="portal-header">
@@ -45,15 +56,18 @@ export default function PortalLayout() {
             <button
               type="button"
               className="switcher-btn"
-              title="App Switcher"
+              title="Quick App Switcher"
               onClick={() => setSwitcherOpen((prev) => !prev)}
             >
-              <Grid3x3 size={20} />
+              <Grid3x3 size={19} />
             </button>
 
             {switcherOpen && (
               <div className="switcher-dropdown">
-                <div className="switcher-title">Company Apps</div>
+                <div className="switcher-title">
+                  <Sparkles size={13} />
+                  <span>Quick App Switcher</span>
+                </div>
                 {apps.length === 0 ? (
                   <p className="switcher-empty">No apps assigned yet</p>
                 ) : (
@@ -93,6 +107,7 @@ export default function PortalLayout() {
           </div>
 
           <div className="user-chip">
+            <span className="user-avatar">{initials}</span>
             <span className="user-name">{user?.full_name}</span>
             <span className="role-badge">{user?.role}</span>
           </div>
@@ -106,6 +121,7 @@ export default function PortalLayout() {
 
       <div className="portal-body">
         <aside className="portal-sidebar">
+          <div className="sidebar-section-label">Workspace</div>
           <nav className="sidebar-nav">
             <NavLink to="/" end className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
               <LayoutDashboard size={17} />
@@ -119,6 +135,27 @@ export default function PortalLayout() {
               </NavLink>
             )}
           </nav>
+
+          {activeApps.length > 0 && (
+            <>
+              <div className="sidebar-section-label" style={{ marginTop: 22 }}>
+                Quick Launch
+              </div>
+              <nav className="sidebar-nav">
+                {activeApps.map((app) => (
+                  <button
+                    key={app.id}
+                    type="button"
+                    className="nav-link nav-quick-btn"
+                    onClick={() => handleSwitchApp(app)}
+                  >
+                    <ExternalLink size={14} />
+                    <span>{app.name}</span>
+                  </button>
+                ))}
+              </nav>
+            </>
+          )}
         </aside>
 
         <main className="portal-main">
