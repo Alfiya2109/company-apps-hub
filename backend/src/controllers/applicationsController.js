@@ -1,0 +1,112 @@
+import { query } from '../config/db.js';
+
+export const listApplications = async (req, res, next) => {
+  try {
+    const { category, search } = req.query;
+    const conditions = [];
+    const values = [];
+
+    if (category && category !== 'All') {
+      values.push(category);
+      conditions.push(`category = $${values.length}`);
+    }
+
+    if (search) {
+      values.push(`%${search.trim()}%`);
+      conditions.push(`(name ILIKE $${values.length} OR description ILIKE $${values.length})`);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const sql = `
+      SELECT id, slug, name, description, category, app_url, icon_name, status, is_internal, created_at
+      FROM applications
+      ${whereClause}
+      ORDER BY name ASC
+    `;
+
+    const result = await query(sql, values);
+    res.json({ applications: result.rows });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const createApplication = async (req, res, next) => {
+  try {
+    const { slug, name, description, category, app_url, icon_name = 'grid', status = 'active' } = req.body;
+
+    if (!slug || !name || !category || !app_url) {
+      return res.status(400).json({ error: 'slug, name, category, and app_url are required.' });
+    }
+
+    const result = await query(
+      `INSERT INTO applications (slug, name, description, category, app_url, icon_name, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       RETURNING *`,
+      [slug.trim(), name.trim(), description || '', category.trim(), app_url.trim(), icon_name, status]
+    );
+
+    res.status(201).json({ application: result.rows[0] });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ error: 'An application with this slug already exists.' });
+    }
+    next(err);
+  }
+};
+
+export const updateApplicationStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    const allowed = ['active', 'maintenance', 'inactive'];
+
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ error: `Status must be one of: ${allowed.join(', ')}` });
+    }
+
+    const result = await query(
+      `UPDATE applications SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
+      [status, id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Application not found.' });
+    }
+
+    res.json({ application: result.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteApplication = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const result = await query('DELETE FROM applications WHERE id = $1 RETURNING id', [id]);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Application not found.' });
+    }
+
+    res.json({ deletedId: result.rows[0].id });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const logApplicationLaunch = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { userId = null } = req.body || {};
+
+    await query(
+      'INSERT INTO app_launch_logs (user_id, application_id) VALUES ($1, $2)',
+      [userId, id]
+    );
+
+    res.status(201).json({ logged: true });
+  } catch (err) {
+    next(err);
+  }
+};
