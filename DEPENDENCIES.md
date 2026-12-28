@@ -23,6 +23,8 @@ This file tracks all technologies, runtimes, and packages used in **18-Company-A
 | `pg` | `^8.13.1` | PostgreSQL client & connection pooling |
 | `cors` | `^2.8.5` | Cross-Origin Resource Sharing for frontend-backend communication |
 | `dotenv` | `^16.4.5` | Environment variable management (`.env`) |
+| `jsonwebtoken` | `^9.0.2` | JWT token generation & verification for authentication |
+| `bcryptjs` | `^2.4.3` | Password hashing & verification |
 
 ---
 
@@ -33,6 +35,7 @@ This file tracks all technologies, runtimes, and packages used in **18-Company-A
 |---|---|---|
 | `react` | `^19.0.0` | Core UI library |
 | `react-dom` | `^19.0.0` | React DOM rendering |
+| `react-router-dom` | `^7.1.1` | Client-side routing, protected routes & unified app workspace |
 | `lucide-react` | `^0.460.0` | Icon library for app cards & portal UI |
 
 ### Dev Dependencies

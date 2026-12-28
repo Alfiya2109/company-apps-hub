@@ -3,25 +3,37 @@ import { query } from '../config/db.js';
 export const listApplications = async (req, res, next) => {
   try {
     const { category, search } = req.query;
+    const isAdmin = req.user?.role === 'admin';
     const conditions = [];
     const values = [];
 
+    if (!isAdmin) {
+      values.push(req.user.id);
+      conditions.push(`ua.user_id = $${values.length}`);
+    }
+
     if (category && category !== 'All') {
       values.push(category);
-      conditions.push(`category = $${values.length}`);
+      conditions.push(`a.category = $${values.length}`);
     }
 
     if (search) {
       values.push(`%${search.trim()}%`);
-      conditions.push(`(name ILIKE $${values.length} OR description ILIKE $${values.length})`);
+      conditions.push(`(a.name ILIKE $${values.length} OR a.description ILIKE $${values.length})`);
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const accessJoin = isAdmin
+      ? `LEFT JOIN user_app_access ua ON ua.application_id = a.id AND ua.user_id = ${Number(req.user.id)}`
+      : `INNER JOIN user_app_access ua ON ua.application_id = a.id`;
+
     const sql = `
-      SELECT id, slug, name, description, category, app_url, icon_name, status, is_internal, created_at
-      FROM applications
+      SELECT a.id, a.slug, a.name, a.description, a.category, a.app_url, a.icon_name, a.status, a.is_internal, a.created_at,
+             COALESCE(ua.access_level, 'admin') AS access_level
+      FROM applications a
+      ${accessJoin}
       ${whereClause}
-      ORDER BY name ASC
+      ORDER BY a.name ASC
     `;
 
     const result = await query(sql, values);
@@ -98,7 +110,7 @@ export const deleteApplication = async (req, res, next) => {
 export const logApplicationLaunch = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { userId = null } = req.body || {};
+    const userId = req.user?.id || null;
 
     await query(
       'INSERT INTO app_launch_logs (user_id, application_id) VALUES ($1, $2)',
