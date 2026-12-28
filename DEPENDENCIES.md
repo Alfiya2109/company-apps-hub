@@ -53,6 +53,7 @@ This file tracks all technologies, runtimes, and packages used in **18-Company-A
 - `applications` — Registered company applications (slug, name, category, URL, status)
 - `user_app_access` — Role/access mapping between users and apps
 - `app_launch_logs` — Audit log of application launches
+- `leave_requests` — HRMS leave applications & approval status
 
 ---
 

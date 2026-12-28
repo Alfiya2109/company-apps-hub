@@ -60,3 +60,16 @@ export const grantAppAccess = (payload) =>
 
 export const revokeAppAccess = (userId, applicationId) =>
   request(`/access/${userId}/${applicationId}`, { method: 'DELETE' });
+
+export const fetchHrmsEmployees = () => request('/hrms/employees');
+
+export const fetchHrmsLeaves = () => request('/hrms/leaves');
+
+export const applyHrmsLeave = (payload) =>
+  request('/hrms/leaves', { method: 'POST', body: JSON.stringify(payload) });
+
+export const updateHrmsLeaveStatus = (id, status) =>
+  request(`/hrms/leaves/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });

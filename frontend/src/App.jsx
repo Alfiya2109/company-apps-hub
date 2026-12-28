@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import AppsHubPage from './pages/AppsHubPage';
 import AppWorkspacePage from './pages/AppWorkspacePage';
 import AdminPanelPage from './pages/AdminPanelPage';
+import HrmsPage from './pages/HrmsPage';
 
 function ProtectedRoute({ children, adminOnly = false }) {
   const { user, loading } = useAuth();
@@ -39,6 +40,7 @@ export default function App() {
             }
           >
             <Route index element={<AppsHubPage />} />
+            <Route path="apps/hrms" element={<HrmsPage />} />
             <Route path="apps/:slug" element={<AppWorkspacePage />} />
             <Route
               path="admin"

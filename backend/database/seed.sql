@@ -36,3 +36,9 @@ SELECT u.id, a.id, 'viewer'
 FROM users u, applications a
 WHERE u.email = 'emp@company.com' AND a.slug IN ('hrms-portal', 'it-helpdesk')
 ON CONFLICT (user_id, application_id) DO NOTHING;
+
+-- Sample Leave Requests
+INSERT INTO leave_requests (user_id, leave_type, start_date, end_date, reason, status)
+SELECT id, 'Casual', CURRENT_DATE + INTERVAL '2 days', CURRENT_DATE + INTERVAL '3 days', 'Family function', 'pending'
+FROM users WHERE email = 'emp@company.com'
+ON CONFLICT DO NOTHING;

@@ -5,6 +5,7 @@ import pool from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import applicationsRoutes from './routes/applicationsRoutes.js';
 import accessRoutes from './routes/accessRoutes.js';
+import hrmsRoutes from './routes/hrmsRoutes.js';
 
 dotenv.config();
 
@@ -34,6 +35,7 @@ app.get('/api/health', async (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/applications', applicationsRoutes);
 app.use('/api/access', accessRoutes);
+app.use('/api/hrms', hrmsRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);
