@@ -54,6 +54,9 @@ This file tracks all technologies, runtimes, and packages used in **18-Company-A
 - `user_app_access` — Role/access mapping between users and apps
 - `app_launch_logs` — Audit log of application launches
 - `leave_requests` — HRMS leave applications & approval status
+- `attendance_logs` — Daily login/logout tracking with 8-hour auto-absent rule
+- `salary_structures` — Employee base salary, attendance bonus & minimum daily hours
+- `payroll_records` — Monthly salary calculation, absent deductions & automated bonuses
 
 ---
 

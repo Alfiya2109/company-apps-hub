@@ -67,3 +67,47 @@ CREATE TABLE IF NOT EXISTS leave_requests (
 
 CREATE INDEX IF NOT EXISTS idx_leave_requests_user ON leave_requests(user_id);
 CREATE INDEX IF NOT EXISTS idx_leave_requests_status ON leave_requests(status);
+
+-- HRMS: Attendance Logs Table (8-hour rule: < 8 hrs = absent, >= 8 hrs = present)
+CREATE TABLE IF NOT EXISTS attendance_logs (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  work_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  clock_in TIMESTAMPTZ,
+  clock_out TIMESTAMPTZ,
+  total_hours NUMERIC(5, 2) DEFAULT 0,
+  status VARCHAR(30) NOT NULL DEFAULT 'in_progress', -- 'in_progress', 'present', 'absent'
+  remarks TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, work_date)
+);
+
+-- HRMS: Employee Salary & Bonus Configuration
+CREATE TABLE IF NOT EXISTS salary_structures (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  base_salary NUMERIC(12, 2) NOT NULL DEFAULT 30000.00,
+  attendance_bonus NUMERIC(12, 2) NOT NULL DEFAULT 3000.00,
+  min_daily_hours NUMERIC(4, 2) NOT NULL DEFAULT 8.00,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- HRMS: Monthly Payroll & Bonus Records
+CREATE TABLE IF NOT EXISTS payroll_records (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  pay_month VARCHAR(7) NOT NULL, -- 'YYYY-MM'
+  base_salary NUMERIC(12, 2) NOT NULL,
+  present_days INTEGER NOT NULL DEFAULT 0,
+  absent_days INTEGER NOT NULL DEFAULT 0,
+  deduction_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  bonus_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  net_salary NUMERIC(12, 2) NOT NULL,
+  bonus_reason TEXT,
+  generated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, pay_month)
+);
+
+CREATE INDEX IF NOT EXISTS idx_attendance_user_date ON attendance_logs(user_id, work_date);
+CREATE INDEX IF NOT EXISTS idx_payroll_month ON payroll_records(pay_month);

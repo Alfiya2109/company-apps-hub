@@ -42,3 +42,37 @@ INSERT INTO leave_requests (user_id, leave_type, start_date, end_date, reason, s
 SELECT id, 'Casual', CURRENT_DATE + INTERVAL '2 days', CURRENT_DATE + INTERVAL '3 days', 'Family function', 'pending'
 FROM users WHERE email = 'emp@company.com'
 ON CONFLICT DO NOTHING;
+
+-- Sample Salary Structures
+INSERT INTO salary_structures (user_id, base_salary, attendance_bonus, min_daily_hours)
+SELECT id,
+  CASE role
+    WHEN 'admin' THEN 80000.00
+    WHEN 'manager' THEN 60000.00
+    ELSE 35000.00
+  END,
+  CASE role
+    WHEN 'admin' THEN 8000.00
+    WHEN 'manager' THEN 6000.00
+    ELSE 3500.00
+  END,
+  8.00
+FROM users
+ON CONFLICT (user_id) DO NOTHING;
+
+-- Sample Attendance Logs (demonstrating >= 8 hrs present vs < 8 hrs absent)
+INSERT INTO attendance_logs (user_id, work_date, clock_in, clock_out, total_hours, status, remarks)
+SELECT id, CURRENT_DATE - INTERVAL '2 days',
+       (CURRENT_DATE - INTERVAL '2 days') + TIME '09:00:00',
+       (CURRENT_DATE - INTERVAL '2 days') + TIME '17:30:00',
+       8.50, 'present', 'Completed 8.50 hrs (>= 8 hrs)'
+FROM users WHERE email = 'emp@company.com'
+ON CONFLICT (user_id, work_date) DO NOTHING;
+
+INSERT INTO attendance_logs (user_id, work_date, clock_in, clock_out, total_hours, status, remarks)
+SELECT id, CURRENT_DATE - INTERVAL '1 day',
+       (CURRENT_DATE - INTERVAL '1 day') + TIME '10:00:00',
+       (CURRENT_DATE - INTERVAL '1 day') + TIME '16:30:00',
+       6.50, 'absent', 'Auto-marked Absent: worked 6.50 hrs (< 8 hrs required)'
+FROM users WHERE email = 'emp@company.com'
+ON CONFLICT (user_id, work_date) DO NOTHING;

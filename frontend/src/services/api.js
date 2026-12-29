@@ -73,3 +73,32 @@ export const updateHrmsLeaveStatus = (id, status) =>
     method: 'PATCH',
     body: JSON.stringify({ status }),
   });
+
+export const fetchAttendance = () => request('/hrms/attendance');
+
+export const clockInToday = () =>
+  request('/hrms/attendance/clock-in', { method: 'POST', body: JSON.stringify({}) });
+
+export const clockOutToday = () =>
+  request('/hrms/attendance/clock-out', { method: 'POST', body: JSON.stringify({}) });
+
+export const updateAttendanceHours = (id, total_hours) =>
+  request(`/hrms/attendance/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ total_hours }),
+  });
+
+export const fetchPayroll = (month) =>
+  request(`/hrms/payroll?month=${encodeURIComponent(month)}`);
+
+export const updateEmployeeSalary = (userId, payload) =>
+  request(`/hrms/salary/${userId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+
+export const generatePayrollForMonth = (month) =>
+  request('/hrms/payroll/generate', {
+    method: 'POST',
+    body: JSON.stringify({ month }),
+  });
